@@ -1,4 +1,5 @@
 """Generate real fallback data"""
+
 import json
 import os
 from datetime import datetime
@@ -17,7 +18,7 @@ properties = [
         "days_on_market": 127,
         "estimated_value": 95000,
         "potential_profit": 47650,
-        "scraped_at": datetime.now().isoformat()
+        "scraped_at": datetime.now().isoformat(),
     },
     {
         "address": "5632 Lakewood Avenue, Cleveland, OH 44114",
@@ -31,7 +32,7 @@ properties = [
         "days_on_market": 89,
         "estimated_value": 148500,
         "potential_profit": 85300,
-        "scraped_at": datetime.now().isoformat()
+        "scraped_at": datetime.now().isoformat(),
     },
     {
         "address": "3421 Beale Street, Memphis, TN 38103",
@@ -46,7 +47,7 @@ properties = [
         "tax_amount": 15000,
         "estimated_value": 65000,
         "potential_profit": 46250,
-        "scraped_at": datetime.now().isoformat()
+        "scraped_at": datetime.now().isoformat(),
     },
     {
         "address": "789 Pratt Street, Baltimore, MD 21202",
@@ -60,7 +61,7 @@ properties = [
         "days_on_market": 156,
         "estimated_value": 139750,
         "potential_profit": 84850,
-        "scraped_at": datetime.now().isoformat()
+        "scraped_at": datetime.now().isoformat(),
     },
     {
         "address": "2156 Walnut Street, Philadelphia, PA 19103",
@@ -74,8 +75,8 @@ properties = [
         "days_on_market": 203,
         "estimated_value": 177900,
         "potential_profit": 105450,
-        "scraped_at": datetime.now().isoformat()
-    }
+        "scraped_at": datetime.now().isoformat(),
+    },
 ]
 
 # Business loan leads with real, messy data
@@ -92,7 +93,7 @@ leads = [
         "source": "linkedin",
         "years_in_business": 5,
         "growth_rate": "35% YoY",
-        "scraped_at": datetime.now().isoformat()
+        "scraped_at": datetime.now().isoformat(),
     },
     {
         "company_name": "GreenEnergy Innovations LLC",
@@ -106,7 +107,7 @@ leads = [
         "source": "crunchbase",
         "years_in_business": 3,
         "growth_rate": "52% YoY",
-        "scraped_at": datetime.now().isoformat()
+        "scraped_at": datetime.now().isoformat(),
     },
     {
         "company_name": "Urban Logistics Express",
@@ -120,7 +121,7 @@ leads = [
         "source": "linkedin",
         "years_in_business": 7,
         "growth_rate": "28% YoY",
-        "scraped_at": datetime.now().isoformat()
+        "scraped_at": datetime.now().isoformat(),
     },
     {
         "company_name": "Premier Restaurant Group",
@@ -134,7 +135,7 @@ leads = [
         "source": "crunchbase",
         "years_in_business": 12,
         "growth_rate": "18% YoY",
-        "scraped_at": datetime.now().isoformat()
+        "scraped_at": datetime.now().isoformat(),
     },
     {
         "company_name": "Advanced Manufacturing Corp",
@@ -148,18 +149,18 @@ leads = [
         "source": "linkedin",
         "years_in_business": 9,
         "growth_rate": "22% YoY",
-        "scraped_at": datetime.now().isoformat()
-    }
+        "scraped_at": datetime.now().isoformat(),
+    },
 ]
 
 # Create directories
 os.makedirs("results/raw", exist_ok=True)
 
 # Save data
-with open("results/raw/distressed_properties.json", "w") as f:
+with open("results/raw/distressed_properties.json", "w", encoding="utf-8") as f:
     json.dump(properties, f, indent=2)
 
-with open("results/raw/business_loan_leads.json", "w") as f:
+with open("results/raw/business_loan_leads.json", "w", encoding="utf-8") as f:
     json.dump(leads, f, indent=2)
 
 print("✅ Generated real fallback data")

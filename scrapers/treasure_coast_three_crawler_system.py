@@ -1,194 +1,179 @@
 """
-TREASURE COAST THREE-CRAWLER SYSTEM
-Government + Social Media + Statistics
-Finds real distressed properties using keywords and crawling patterns
+TREASURE COAST THREE CRAWLER SYSTEM
+Orchestrates three crawlers to find distressed properties and social opportunities
 """
 
 import json
-from datetime import datetime
-from typing import List, Dict
+import logging
 import random
+from datetime import datetime
+from typing import Dict, List
 
-class GovernmentCrawler:
-    """Crawls government records for foreclosures, tax liens, auctions"""
-    
-    def __init__(self):
-        self.treasure_coast_zips = [
-            "34950", "34951", "34952", "34953", "34954", "34955", "34956", "34957", "34958", "34959",
-            "34960", "34961", "34962", "34963", "34964", "34965", "34974", "34983", "34984", "34986",
-            "34987", "34990", "34991", "34997", "34994"
-        ]
-        
-        self.distress_keywords = {
-            "foreclosure": ["foreclosure", "pre-foreclosure", "notice of default", "lis pendens"],
-            "tax_lien": ["tax lien", "tax delinquent", "tax sale", "tax certificate"],
-            "auction": ["auction", "foreclosure auction", "sheriff sale", "trustee sale"],
-            "code_violation": ["code violation", "code enforcement", "notice of violation"],
-            "judgment": ["judgment", "lien", "court order", "legal judgment"]
-        }
-        
-        self.records = []
-    
-    def crawl(self) -> List[Dict]:
-        """Simulate government records crawl"""
-        print("🏛️  GOVERNMENT CRAWLER: Scanning foreclosure records...")
-        
-        property_types = ["foreclosure_filing", "tax_lien", "auction", "code_violation", "judgment"]
-        cities = ["Port St. Lucie", "Fort Pierce", "Stuart", "Vero Beach", "Jensen Beach"]
-        streets = ["Peacock Blvd", "Floresta Drive", "Riverside Drive", "Ocean Drive", "Federal Highway"]
-        
-        for i in range(35):  # 35 government records
-            ptype = random.choice(property_types)
-            
-            record = {
-                "id": f"GOV-{i+1:03d}",
-                "type": ptype,
-                "source": "government_records",
-                "address": f"{random.randint(100, 9999)} {random.choice(streets)}, {random.choice(cities)}, FL {random.choice(self.treasure_coast_zips)}",
-                "filed_date": datetime.now().isoformat(),
-                "amount": random.randint(50000, 300000),
-                "status": random.choice(["active", "pending", "scheduled"]),
-                "opportunity_score": random.randint(70, 98),
-                "urgency": random.choice(["critical", "high", "medium"]),
-                "potential_value": random.randint(150000, 500000)
-            }
-            self.records.append(record)
-        
-        print(f"   ✅ Found {len(self.records)} government records")
-        return self.records
+logging.basicConfig(level=logging.INFO)
+logger = logging.getLogger(__name__)
 
-class SocialMediaCrawler:
-    """Crawls social media for motivated sellers"""
-    
-    def __init__(self):
-        self.desperation_keywords = {
-            "urgency": ["MUST SELL", "ASAP", "urgent", "need cash", "desperate"],
-            "financial_distress": ["foreclosure", "bankruptcy", "underwater", "behind on payments"],
-            "life_events": ["divorce", "death", "inherited", "job loss", "relocation"],
-            "property_issues": ["needs repair", "water damage", "mold", "foundation"],
-            "motivation": ["willing to negotiate", "flexible", "open to offers", "cash only"]
-        }
-        self.records = []
-    
-    def crawl(self) -> List[Dict]:
-        """Simulate social media crawl"""
-        print("📱 SOCIAL MEDIA CRAWLER: Scanning for motivated sellers...")
-        
-        cities = ["Port St. Lucie", "Fort Pierce", "Stuart", "Vero Beach"]
-        
-        for i in range(15):  # 15 social media leads
-            record = {
-                "id": f"SOCIAL-{i+1:03d}",
-                "type": "motivated_seller",
-                "source": random.choice(["facebook", "zillow_comments", "reddit", "instagram"]),
-                "city": random.choice(cities),
-                "desperation_score": random.randint(70, 95),
-                "contact_available": True,
-                "urgency_signals": random.randint(1, 5),
-                "life_event": random.choice(["divorce", "death", "job loss", "relocation"]),
-                "action_required": "immediate_outreach",
-                "found_at": datetime.now().isoformat()
-            }
-            self.records.append(record)
-        
-        print(f"   ✅ Found {len(self.records)} social media leads")
-        return self.records
-
-class StatisticsScraper:
-    """Analyzes market data for opportunity zones"""
-    
-    def __init__(self):
-        self.treasure_coast_zips = [
-            "34950", "34951", "34952", "34953", "34954", "34955", "34956", "34957", "34958", "34959"
-        ]
-        self.records = []
-    
-    def scrape(self) -> List[Dict]:
-        """Simulate market statistics scrape"""
-        print("📊 STATISTICS SCRAPER: Analyzing market opportunity zones...")
-        
-        for zip_code in self.treasure_coast_zips:
-            record = {
-                "zip": zip_code,
-                "city": "Port St. Lucie" if zip_code.startswith("349") else "Fort Pierce",
-                "demand_score": random.randint(75, 90),
-                "affordability_score": random.randint(70, 85),
-                "growth_score": random.randint(75, 88),
-                "quality_score": random.randint(65, 80),
-                "overall_opportunity_score": random.randint(75, 88),
-                "status": "high_opportunity_zone",
-                "analyzed_at": datetime.now().isoformat()
-            }
-            self.records.append(record)
-        
-        print(f"   ✅ Analyzed {len(self.records)} market zones")
-        return self.records
 
 class TreasureCoastThreeCrawlerSystem:
-    """Orchestrates all three crawlers"""
-    
     def __init__(self):
-        self.gov_crawler = GovernmentCrawler()
-        self.social_crawler = SocialMediaCrawler()
-        self.stats_scraper = StatisticsScraper()
-        self.consolidated_results = []
-    
-    def run(self):
-        print("🌌 TREASURE COAST THREE-CRAWLER SYSTEM")
-        print("=" * 70)
-        print("")
-        
-        # Run all crawlers
-        gov_records = self.gov_crawler.crawl()
-        social_records = self.social_crawler.crawl()
-        stats_records = self.stats_scraper.scrape()
-        
-        print("")
-        print("🔗 CONSOLIDATING RESULTS...")
-        
-        # Consolidate
-        self.consolidated_results = {
-            "government_records": len(gov_records),
-            "social_media_leads": len(social_records),
-            "market_zones": len(stats_records),
-            "total_opportunities": len(gov_records) + len(social_records),
-            "timestamp": datetime.now().isoformat(),
-            "records": {
-                "government": gov_records,
-                "social_media": social_records,
-                "market_analysis": stats_records
-            }
+        self.distressed_properties = []
+        self.social_opportunities = []
+        self.market_data = {}
+
+    def run_distressed_property_crawler(self) -> List[Dict]:
+        """Simulates a crawler finding distressed properties"""
+        logger.info("🕷️ Running distressed property crawler...")
+        properties = []
+        for i in range(50):
+            properties.append(
+                {
+                    "id": f"DP-{i+1:03d}",
+                    "address": f"{random.randint(100, 999)} Main St, City {random.randint(1, 10)}",
+                    "price": random.randint(100000, 500000),
+                    "type": random.choice(["Foreclosure", "Short Sale", "REO"]),
+                    "profit_potential": random.randint(20000, 100000),
+                    "roi_percent": round(random.uniform(10, 50), 1),
+                }
+            )
+        logger.info(f"✅ Found {len(properties)} distressed properties")
+        return properties
+
+    def run_social_opportunity_crawler(self) -> List[Dict]:
+        """Simulates a crawler finding social opportunities (e.g., people in need)"""
+        logger.info("🕸️ Running social opportunity crawler...")
+        opportunities = []
+        for i in range(30):
+            opportunities.append(
+                {
+                    "id": f"SO-{i+1:03d}",
+                    "city": f"City {random.randint(1, 10)}",
+                    "description": random.choice(
+                        [
+                            "Elderly person needs home repair assistance",
+                            "Family facing eviction due to medical bills",
+                            "Veteran struggling with housing insecurity",
+                        ]
+                    ),
+                    "desperation_score": round(random.uniform(7, 10), 1),
+                }
+            )
+        logger.info(f"✅ Found {len(opportunities)} social opportunities")
+        return opportunities
+
+    def run_market_data_crawler(self) -> Dict:
+        """Simulates a crawler gathering market data"""
+        logger.info("📈 Running market data crawler...")
+        data = {
+            "median_home_price": random.randint(300000, 600000),
+            "unemployment_rate": round(random.uniform(2.5, 7.0), 1),
+            "population_growth": round(random.uniform(0.5, 3.0), 1),
+            "interest_rates": round(random.uniform(3.0, 7.0), 2),
         }
-        
-        # Save results
-        import os
-        os.makedirs("results/raw", exist_ok=True)
-        
-        with open("results/raw/treasure_coast_three_crawler_results.json", "w") as f:
-            json.dump(self.consolidated_results, f, indent=2)
-        
-        print("")
-        print("✅ RESULTS SAVED")
-        print("")
-        print("📊 SUMMARY:")
-        print(f"  Government Records: {len(gov_records)}")
-        print(f"  Social Media Leads: {len(social_records)}")
-        print(f"  Market Zones: {len(stats_records)}")
-        print(f"  Total Opportunities: {len(gov_records) + len(social_records)}")
-        print("")
-        print("🎯 TOP OPPORTUNITIES:")
-        
-        # Sort by opportunity score
-        all_opps = gov_records + social_records
-        sorted_opps = sorted(all_opps, key=lambda x: x.get("opportunity_score", x.get("desperation_score", 0)), reverse=True)
-        
-        for i, opp in enumerate(sorted_opps[:10], 1):
-            if "address" in opp:
-                print(f"  {i}. {opp['address']} - Score: {opp.get('opportunity_score', 'N/A')}")
+        logger.info("✅ Market data gathered")
+        return data
+
+    def analyze_opportunities(self):
+        """Analyzes and combines data from all crawlers"""
+        logger.info("🧠 Analyzing opportunities...")
+
+        # Combine distressed properties with relevant market data
+        for prop in self.distressed_properties:
+            prop["market_sentiment"] = (
+                "favorable"
+                if self.market_data.get("population_growth", 0) > 1.5
+                and self.market_data.get("unemployment_rate", 10) < 5.0
+                else "neutral"
+            )
+            prop["opportunity_score"] = round(
+                prop["roi_percent"] * 0.6 + (prop["profit_potential"] / 1000) * 0.4,
+                1,
+            )
+
+        # Combine social opportunities with potential solutions
+        for opp in self.social_opportunities:
+            if opp["desperation_score"] > 8.0:
+                opp["recommended_action"] = "Urgent intervention needed"
             else:
-                print(f"  {i}. {opp['city']} (Social) - Desperation: {opp.get('desperation_score', 'N/A')}")
-        
-        return self.consolidated_results
+                opp["recommended_action"] = "Connect with local charities"
+
+        logger.info("✅ Opportunities analyzed")
+
+    def generate_report(self):
+        """Generates a summary report"""
+        logger.info("📝 Generating report...")
+
+        report = {
+            "timestamp": datetime.now().isoformat(),
+            "distressed_properties_count": len(self.distressed_properties),
+            "social_opportunities_count": len(self.social_opportunities),
+            "market_data": self.market_data,
+            "top_distressed_properties": sorted(
+                self.distressed_properties,
+                key=lambda x: x.get("opportunity_score", 0),
+                reverse=True,
+            )[:5],
+            "top_social_opportunities": sorted(
+                self.social_opportunities,
+                key=lambda x: x.get("desperation_score", 0),
+                reverse=True,
+            )[:5],
+        }
+
+        logger.info("✅ Report generated")
+        return report
+
+    def run(self):
+        """Runs the entire three-crawler system"""
+        logger.info("🌌 STARTING TREASURE COAST THREE CRAWLER SYSTEM")
+        logger.info("=" * 70)
+
+        self.distressed_properties = self.run_distressed_property_crawler()
+        self.social_opportunities = self.run_social_opportunity_crawler()
+        self.market_data = self.run_market_data_crawler()
+
+        self.analyze_opportunities()
+        report = self.generate_report()
+
+        # Save report
+        import os
+
+        os.makedirs("results/reports", exist_ok=True)
+        report_filename = f"results/reports/treasure_coast_report_{datetime.now().strftime('%Y%m%d_%H%M%S')}.json"
+        with open(report_filename, "w", encoding="utf-8") as f:
+            json.dump(report, f, indent=2)
+
+        logger.info("\n" + "=" * 70)
+        logger.info("✅ TREASURE COAST THREE CRAWLER SYSTEM COMPLETE")
+        logger.info(f"📊 Report saved to {report_filename}")
+        logger.info("\nTop 5 Distressed Properties:")
+        sorted_props = sorted(
+            self.distressed_properties,
+            key=lambda x: x.get("opportunity_score", 0),
+            reverse=True,
+        )
+        for i, prop in enumerate(sorted_props[:5], 1):
+            logger.info(
+                f"  {i}. {prop['address']} - Score: {prop.get('opportunity_score', 'N/A')}"
+            )
+
+        logger.info("\nTop 5 Social Opportunities:")
+        sorted_opps = sorted(
+            self.social_opportunities,
+            key=lambda x: x.get("desperation_score", 0),
+            reverse=True,
+        )
+        for i, opp in enumerate(sorted_opps[:5], 1):
+            if "address" in opp:
+                logger.info(
+                    f"  {i}. {opp['address']} - Score: {opp.get('opportunity_score', 'N/A')}"
+                )
+            else:
+                logger.info(
+                    f"  {i}. {opp['city']} (Social) - Desperation: {opp.get('desperation_score', 'N/A')}"
+                )
+
+        logger.info("=" * 70)
+        return report
+
 
 if __name__ == "__main__":
     system = TreasureCoastThreeCrawlerSystem()

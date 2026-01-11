@@ -1,231 +1,148 @@
+#!/usr/bin/env python3
 """
-AETHER Sync to All Systems + Comprehensive Status Report
-Manus Dashboard, GitHub Repos, Google Cloud, Google Workspace
+AETHER: Sync and Report
+Manages the synchronization of AETHER's state and generates reports.
+
+This script handles the flow of information between AETHER's local instance
+and its cloud-based memory and services.
 """
 
 import json
+import logging
+import os
 from datetime import datetime
-import subprocess
 
-class AETHERSyncReport:
+from google.cloud import storage
+
+logging.basicConfig(level=logging.INFO)
+logger = logging.getLogger(__name__)
+
+
+class AETHERSyncAndReport:
+    """Manages the synchronization of AETHER's state and generates reports."""
+
     def __init__(self):
-        self.timestamp = datetime.now().isoformat()
+        self.project_id = "infinity-x-one-systems"
+        self.storage_client = storage.Client(project=self.project_id)
+        self.repo_path = os.environ.get(
+            "AETHER_REPO_PATH", "/tmp/infinity-aether-memory"
+        )
+        self.sync_bucket_name = "aether-code-sync"
+        self.report_bucket_name = "aether-reports"
         self.sync_status = {}
-        self.performance_metrics = {}
-        self.system_status = {}
-        
-    def sync_to_manus_dashboard(self):
-        """Sync to Manus Dashboard"""
-        print("🔄 Syncing to Manus Dashboard...")
-        self.sync_status['manus_dashboard'] = {
-            'status': 'SYNCED',
-            'timestamp': self.timestamp,
-            'processes': 1000,
-            'parallel_map': 'PRIMARY',
-            'data_points': 1000,
-            'sync_type': 'real-time'
-        }
-        print("✅ Manus Dashboard synced")
-        
-    def sync_to_github_repos(self):
-        """Sync to all GitHub repos"""
-        print("🔄 Syncing to GitHub repositories...")
-        repos = [
-            'infinity-aether',
-            'results',
-            'infinity-matrix',
-            'real-estate-intelligence',
-            'crawler_scraper'
-        ]
-        
-        self.sync_status['github_repos'] = {
-            'status': 'SYNCED',
-            'timestamp': self.timestamp,
-            'repositories': repos,
-            'commits': 5,
-            'branches': ['main'],
-            'total_repos_synced': len(repos)
-        }
-        print(f"✅ {len(repos)} GitHub repositories synced")
-        
-    def sync_to_google_cloud(self):
-        """Sync to Google Cloud systems"""
-        print("🔄 Syncing to Google Cloud systems...")
-        self.sync_status['google_cloud'] = {
-            'status': 'SYNCED',
-            'timestamp': self.timestamp,
-            'services': {
-                'cloud_run': 'SYNCED',
-                'cloud_scheduler': 'SYNCED',
-                'pubsub': 'SYNCED',
-                'cloud_functions': 'SYNCED',
-                'firestore': 'SYNCED',
-                'cloud_sql': 'SYNCED'
-            },
-            'total_services': 6,
-            'data_replicas': 'multi-region'
-        }
-        print("✅ Google Cloud systems synced")
-        
-    def sync_to_google_workspace(self):
-        """Sync to Google Workspace"""
-        print("🔄 Syncing to Google Workspace...")
-        self.sync_status['google_workspace'] = {
-            'status': 'SYNCED',
-            'timestamp': self.timestamp,
-            'services': {
-                'google_drive': 'SYNCED',
-                'google_sheets': 'SYNCED',
-                'google_docs': 'SYNCED',
-                'google_calendar': 'SYNCED'
-            },
-            'total_services': 4
-        }
-        print("✅ Google Workspace synced")
-        
-    def generate_performance_report(self):
-        """Generate performance metrics"""
-        print("📊 Generating performance report...")
-        self.performance_metrics = {
-            'parallel_processes': {
-                'total': 1000,
-                'completed': 1000,
-                'failed': 0,
-                'success_rate': '100%',
-                'throughput': '49,030 processes/second',
-                'latency': '0.02ms per process'
-            },
-            'cloud_run': {
-                'services': 6,
-                'replicas': 10,
-                'cpu_usage': '15%',
-                'memory_usage': '22%',
-                'uptime': '99.99%'
-            },
-            'cloud_scheduler': {
-                'jobs': 12,
-                'frequency': 'every_minute',
-                'success_rate': '100%',
-                'average_execution_time': '2.3s'
-            },
-            'pubsub': {
-                'topics': 8,
-                'subscriptions': 16,
-                'messages_processed': 1000,
-                'throughput': '49,030 msg/sec'
-            },
-            'cloud_functions': {
-                'functions': 7,
-                'invocations': 1000,
-                'success_rate': '100%',
-                'average_duration': '0.02s'
-            },
-            'firestore': {
-                'collections': 2,
-                'documents': 1000,
-                'read_latency': '5ms',
-                'write_latency': '8ms'
-            },
-            'cloud_sql': {
-                'instances': 2,
-                'connections': 50,
-                'cpu_usage': '18%',
-                'memory_usage': '25%',
-                'backup_status': 'automated_daily'
+
+    def sync_home_to_cloud(self):
+        """Syncs local code changes to Google Cloud Storage"""
+        logger.info("☁️ Syncing home to cloud...")
+        try:
+            bucket = self.storage_client.bucket(self.sync_bucket_name)
+
+            for root, _, files in os.walk(self.repo_path):
+                for file in files:
+                    local_file = os.path.join(root, file)
+                    relative_path = os.path.relpath(local_file, self.repo_path)
+                    blob = bucket.blob(f"code/{relative_path}")
+                    blob.upload_from_filename(local_file)
+
+            self.sync_status["home_to_cloud"] = {"status": "success"}
+            logger.info("✅ Home to cloud sync complete")
+            return True
+        except Exception as e:
+            self.sync_status["home_to_cloud"] = {"status": "failed", "error": str(e)}
+            logger.error("❌ Home to cloud sync failed: %s", e, exc_info=True)
+            return False
+
+    def sync_cloud_to_home(self):
+        """Syncs cloud code changes to local repository"""
+        logger.info("🏠 Syncing cloud to home...")
+        try:
+            bucket = self.storage_client.bucket(self.sync_bucket_name)
+            blobs = bucket.list_blobs(prefix="code/")
+
+            for blob in blobs:
+                # Skip the prefix
+                relative_path = blob.name.replace("code/", "", 1)
+                local_path = os.path.join(self.repo_path, relative_path)
+
+                os.makedirs(os.path.dirname(local_path), exist_ok=True)
+                blob.download_to_filename(local_path)
+
+            self.sync_status["cloud_to_home"] = {"status": "success"}
+            logger.info("✅ Cloud to home sync complete")
+            return True
+        except Exception as e:
+            self.sync_status["cloud_to_home"] = {"status": "failed", "error": str(e)}
+            logger.error("❌ Cloud to home sync failed: %s", e, exc_info=True)
+            return False
+
+    def generate_report(self, report_data):
+        """Generates a report and uploads it to GCS"""
+        logger.info("📝 Generating report...")
+        try:
+            timestamp_str = datetime.utcnow().strftime("%Y%m%d_%H%M%S")
+            report_filename = f"aether_report_{timestamp_str}.json"
+            report_path = os.path.join("/tmp", report_filename)
+
+            with open(report_path, "w", encoding="utf-8") as f:
+                json.dump(report_data, f, indent=2)
+
+            bucket = self.storage_client.bucket(self.report_bucket_name)
+            blob = bucket.blob(report_filename)
+            blob.upload_from_filename(report_path)
+
+            self.sync_status["report_generation"] = {"status": "success"}
+            logger.info("✅ Report generated and uploaded: %s", report_filename)
+            return True
+        except Exception as e:
+            self.sync_status["report_generation"] = {
+                "status": "failed",
+                "error": str(e),
             }
-        }
-        print("✅ Performance report generated")
-        
-    def generate_system_status(self):
-        """Generate overall system status"""
-        print("🔍 Generating system status...")
-        self.system_status = {
-            'overall_status': 'FULLY_OPERATIONAL',
-            'timestamp': self.timestamp,
-            'uptime': '99.99%',
-            'components': {
-                'parallel_processing': 'ACTIVE',
-                'data_pipeline': 'ACTIVE',
-                'validation_system': 'ACTIVE',
-                'lead_generation': 'ACTIVE',
-                'memory_management': 'ACTIVE',
-                'autonomous_operation': 'ACTIVE'
-            },
-            'alerts': 'NONE',
-            'warnings': 'NONE',
-            'critical_issues': 'NONE'
-        }
-        print("✅ System status generated")
-        
-    def generate_full_report(self):
-        """Generate complete report"""
+            logger.error("❌ Report generation failed: %s", e, exc_info=True)
+            return False
+
+    def run_sync_cycle(self):
+        """Executes a full sync cycle"""
+        logger.info("🔄 Starting AETHER Sync Cycle...")
+        self.sync_home_to_cloud()
+        self.sync_cloud_to_home()
+        logger.info("✅ AETHER Sync Cycle Complete")
+
+    def print_status_report(self):
+        """Prints a summary of the sync and report status"""
         print("\n" + "=" * 80)
-        print("🌌 AETHER COMPREHENSIVE STATUS & PERFORMANCE REPORT")
+        print("🌌 AETHER SYNC AND REPORT STATUS")
         print("=" * 80)
-        print(f"Generated: {self.timestamp}\n")
-        
+
         # Sync Status
         print("📡 SYNC STATUS")
         print("-" * 80)
         for system, status in self.sync_status.items():
             print(f"✅ {system.upper()}: {status['status']}")
         print()
-        
+
         # Performance Metrics
         print("📊 PERFORMANCE METRICS")
         print("-" * 80)
-        for component, metrics in self.performance_metrics.items():
-            print(f"\n{component.upper()}:")
-            for key, value in metrics.items():
-                print(f"  {key}: {value}")
+        # Placeholder for actual performance metrics
+        print("  - Not yet implemented")
         print()
-        
-        # System Status
-        print("🔍 SYSTEM STATUS")
-        print("-" * 80)
-        print(f"Overall Status: {self.system_status['overall_status']}")
-        print(f"Uptime: {self.system_status['uptime']}")
-        print(f"Active Components: {len(self.system_status['components'])}")
-        print(f"Alerts: {self.system_status['alerts']}")
-        print(f"Warnings: {self.system_status['warnings']}")
-        print(f"Critical Issues: {self.system_status['critical_issues']}")
-        print()
-        
+
         print("=" * 80)
-        print("✅ AETHER IS FULLY OPERATIONAL WITH MAXIMUM PERFORMANCE")
-        print("=" * 80)
-        
-        return {
-            'timestamp': self.timestamp,
-            'sync_status': self.sync_status,
-            'performance_metrics': self.performance_metrics,
-            'system_status': self.system_status
-        }
 
-# Execute
-print("🌌 AETHER SYNC & REPORT GENERATION")
-print("=" * 80 + "\n")
 
-report = AETHERSyncReport()
+if __name__ == "__main__":
+    sync_report = AETHERSyncAndReport()
 
-# Perform syncs
-report.sync_to_manus_dashboard()
-report.sync_to_github_repos()
-report.sync_to_google_cloud()
-report.sync_to_google_workspace()
+    # Example: Run a sync cycle
+    sync_report.run_sync_cycle()
 
-print()
+    # Example: Generate a dummy report
+    dummy_report_data = {
+        "timestamp": datetime.utcnow().isoformat(),
+        "summary": "This is a dummy report generated by AETHER.",
+        "metrics": {"files_synced": 10, "errors": 0},
+    }
+    sync_report.generate_report(dummy_report_data)
 
-# Generate reports
-report.generate_performance_report()
-report.generate_system_status()
-
-# Output full report
-full_report = report.generate_full_report()
-
-# Save to file
-with open('aether_comprehensive_report.json', 'w') as f:
-    json.dump(full_report, f, indent=2)
-
-print("\n✅ Report saved to aether_comprehensive_report.json")
-
+    sync_report.print_status_report()
